@@ -1,0 +1,50 @@
+{
+  "name": "نوتتي الروحية",
+  "short_name": "النوتة الروحية",
+  "description": "نوتة روحية شخصية على القانون القبطي الأرثوذكسي لمتابعة الصلوات والقراءات والأسرار والمذاكرة مع آية وتذكير يومي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF6F0",
+  "theme_color": "#6E2634",
+  "categories": ["lifestyle", "productivity", "education"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "تسجيل صلوات اليوم",
+      "short_name": "اليوم",
+      "description": "افتح قائمة مهام وصلوات النهارده",
+      "url": "./index.html#today",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "متابعة الاعتراف",
+      "short_name": "الاعتراف",
+      "description": "شوف مر كام يوم على آخر اعتراف",
+      "url": "./index.html#confession",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

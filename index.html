@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>نوتتي الروحية — متابعة الصلوات والقراءات والاعتراف</title>
+  <meta name="description" content="نوتة روحية شخصية على القانون القبطي الأرثوذكسي لمتابعة الصلوات والقراءات والأسرار والمذاكرة مع آية يومية وتذكير بالاعتراف الشهري.">
+
+  <!-- PWA & Mobile Meta -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#6E2634" id="metaThemeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="نوتتي الروحية">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon-64.png">
+
+  <!-- Google Fonts: Cairo (UI) & Amiri (Bible Verses) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Sticky Top App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="./assets/icon-192.png" alt="أيقونة نوتتي الروحية">
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">نوتتي الروحية</h1>
+          <p class="brand-subtitle" id="headerDateSubtitle">جارٍ تحميل التاريخ...</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="quickAddHabitBtn" type="button" title="إضافة بند جديد" aria-label="إضافة بند جديد">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" id="headerNotifBtn" type="button" title="التنبيهات" aria-label="التنبيهات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notif-dot" id="headerNotifDot"></span>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="تبديل المظهر" aria-label="تبديل الوضع الليلي والنهاري">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ================================================================
+         TAB 1: النوتة الأسبوعية (Weekly Notebook + Today View)
+         ================================================================ -->
+    <section class="tab-panel active" id="tab-week" aria-label="النوتة الأسبوعية">
+      <!-- Daily Bible Verse -->
+      <article class="verse-card" aria-label="آية اليوم">
+        <div class="verse-top">
+          <span class="verse-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20"></path>
+              <path d="M5 9h14"></path>
+            </svg>
+            آية اليوم
+          </span>
+          <div class="verse-actions">
+            <button class="mini-icon-btn" id="copyVerseBtn" type="button" title="نسخ الآية" aria-label="نسخ الآية">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+            <button class="mini-icon-btn" id="nextVerseBtn" type="button" title="آية أخرى" aria-label="تغيير الآية">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p class="verse-text" id="dailyVerseText"></p>
+        <p class="verse-ref" id="dailyVerseRef"></p>
+      </article>
+
+      <!-- Dynamic Monthly Confession Reminder Banner -->
+      <div class="alert-banner hidden" id="confessionBanner" role="status">
+        <div class="alert-banner-content">
+          <div class="alert-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <div>
+            <p class="alert-title" id="confessionBannerTitle"></p>
+            <p class="alert-desc" id="confessionBannerDesc"></p>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-primary" id="confessionBannerBtn" type="button">متابعة</button>
+      </div>
+
+      <!-- Week Navigator & View Toggle -->
+      <div class="week-toolbar">
+        <div class="week-nav">
+          <button class="week-nav-btn" id="prevWeekBtn" type="button" aria-label="الأسبوع السابق" title="الأسبوع السابق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <div class="week-label-wrap">
+            <span class="week-range-text" id="weekRangeText"></span>
+            <span class="week-current-tag" id="weekCurrentTag">الأسبوع الحالي</span>
+          </div>
+          <button class="week-nav-btn" id="nextWeekBtn" type="button" aria-label="الأسبوع القادم" title="الأسبوع القادم">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button class="btn btn-sm btn-secondary" id="goTodayBtn" type="button" style="display:none;">اليوم</button>
+        </div>
+
+        <div class="view-mode-switch" role="tablist" aria-label="طريقة العرض">
+          <button class="view-mode-btn active" id="viewGridBtn" type="button" role="tab" aria-selected="true">الأسبوع</button>
+          <button class="view-mode-btn" id="viewTodayBtn" type="button" role="tab" aria-selected="false">عرض اليوم</button>
+        </div>
+      </div>
+
+      <!-- Weekly Progress Strip -->
+      <div class="progress-strip">
+        <div class="progress-meta">
+          <p class="progress-encouragement" id="encouragementText">بداية مباركة! خطوة صغيرة كل يوم بتفرق.</p>
+          <div class="progress-stats-inline">
+            <span class="streak-badge" id="streakBadge" title="أيام متتالية">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+              </svg>
+              <span id="streakCountText">0</span> يوم
+            </span>
+            <span class="progress-pct" id="weekPctText">0%</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="weekProgressFill"></div>
+        </div>
+        <div class="deadline-chip" id="deadlineChip">
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span id="deadlineStatusText"></span>
+          </span>
+          <span id="weekRatioText" class="ratio-text" dir="ltr">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- Weekly Matrix Container (Sun -> Sat) -->
+      <div class="matrix-card" id="matrixContainer">
+        <div class="matrix-scroll">
+          <table class="notebook-table" id="notebookTable">
+            <thead id="matrixHead"></thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
+        </div>
+        <div class="matrix-footer-hint">
+          <span>اضغط على أي مربع للتحديد — العمود المميّز هو اليوم</span>
+          <button class="btn btn-sm btn-secondary" id="inlineAddBtn" type="button">+ بند جديد</button>
+        </div>
+      </div>
+
+      <!-- Single Day Checklist View -->
+      <div id="todayViewContainer" style="display:none;">
+        <div class="day-pill-strip" id="todayDayPills"></div>
+        <div id="todayChecklistWrap"></div>
+      </div>
+
+      <!-- Weekly Sacraments (اعترفت / تناولت الأسبوع ده) -->
+      <div class="sacraments-grid">
+        <div class="sacrament-card" id="sacramentConfessionCard">
+          <div class="sacrament-info">
+            <p class="sacrament-title">اعترفت الأسبوع ده؟</p>
+            <p class="sacrament-sub" id="sacramentConfessionSub">اضغط لتسجيل الاعتراف والتاريخ</p>
+          </div>
+          <button class="sacrament-toggle" id="toggleWeekConfessionBtn" type="button" aria-label="تسجيل الاعتراف لهذا الأسبوع">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="sacrament-card" id="sacramentCommunionCard">
+          <div class="sacrament-info">
+            <p class="sacrament-title">تناولت الأسبوع ده؟</p>
+            <p class="sacrament-sub" id="sacramentCommunionSub">الأسرار المقدسة لهذا الأسبوع</p>
+          </div>
+          <button class="sacrament-toggle" id="toggleWeekCommunionBtn" type="button" aria-label="تسجيل التناول لهذا الأسبوع">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Reflection / Note -->
+      <div class="card quick-note-box">
+        <div class="card-header" style="margin-bottom:8px;">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span id="dailyNoteLabel">ملاحظة وتأمل اليوم</span>
+          </h2>
+          <span class="card-subtitle" id="noteSavedStatus">يتحفظ تلقائيًا</span>
+        </div>
+        <textarea id="dailyNoteInput" placeholder="اكتب آية لمست قلبك، صلاة شكر، اسم الكتاب اللي قرأته، أو ملاحظة لمذاكرتك النهارده..."></textarea>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: إدارة البنود والإضافات (Custom Habits & Books & Study)
+         ================================================================ -->
+    <section class="tab-panel" id="tab-habits" aria-label="إدارة البنود">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+              إضافة بند جديد للنوتة
+            </h2>
+            <p class="card-subtitle">ضيف صلاة تانية، كتاب روحي باسمه، أو حاجة لمذاكرتك</p>
+          </div>
+        </div>
+
+        <form id="addHabitForm" class="form-grid">
+          <div class="form-row-2">
+            <div class="field">
+              <label for="habitNameInput">اسم البند</label>
+              <input id="habitNameInput" type="text" maxlength="48" placeholder="مثلاً: كتاب بستان الرهبان / مذاكرة فيزياء" required>
+            </div>
+            <div class="field">
+              <label for="habitCategorySelect">التصنيف</label>
+              <select id="habitCategorySelect">
+                <option value="prayers">الصلوات</option>
+                <option value="readings">القراءات والكتب</option>
+                <option value="study">المذاكرة والأهداف</option>
+                <option value="custom">بنود إضافية</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="habitSubtitleInput">وصف بسيط أو هدف (اختياري)</label>
+              <input id="habitSubtitleInput" type="text" maxlength="40" placeholder="مثلاً: 10 صفحات / إصحاح / ساعة">
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end;">
+              <button class="btn btn-primary btn-block" type="submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                إضافة للنوتة
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">إضافات سريعة مقترحة</h2>
+            <p class="card-subtitle">اضغط على أي بند لإضافته فورًا لجدول الأسبوع</p>
+          </div>
+        </div>
+        <div class="presets-wrap" id="presetChipsWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">بنود نوتتك الحالية</h2>
+            <p class="card-subtitle">تقدر تعدّل، ترتّب، أو تحذف أي بند في أي وقت</p>
+          </div>
+        </div>
+        <div class="manage-list" id="manageHabitsList"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: الاعتراف والتقدم (Confession Tracker & Stats)
+         ================================================================ -->
+    <section class="tab-panel" id="tab-confession" aria-label="الاعتراف والتقدم">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 15 15"></polyline>
+              </svg>
+              متابعة الاعتراف الشهري
+            </h2>
+            <p class="card-subtitle">النظام بيحسب تلقائيًا عدّى كام يوم على آخر اعتراف ليك</p>
+          </div>
+        </div>
+
+        <div class="confession-hero">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+              <circle class="ring-fg" id="confessionRingFg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-days" id="confessionDaysNum">—</span>
+              <span class="ring-label" id="confessionDaysLabel">يوم مضى</span>
+            </div>
+          </div>
+
+          <div class="confession-details">
+            <h3 class="confession-status-title" id="confessionStatusTitle">سجّل تاريخ آخر اعتراف</h3>
+            <p class="confession-status-desc" id="confessionStatusDesc">علشان التطبيق يفكّرك تلقائيًا لما يعدّي شهر من غير اعتراف.</p>
+            <div class="confession-actions-row">
+              <button class="btn btn-primary btn-sm" id="logConfessionTodayBtn" type="button">اعترفت النهارده</button>
+              <button class="btn btn-secondary btn-sm" id="openConfessionDateModalBtn" type="button">تحديد تاريخ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-2" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <div class="field">
+            <label for="confessionIntervalSelect">تذكيري كل</label>
+            <select id="confessionIntervalSelect">
+              <option value="14">أسبوعين (14 يوم)</option>
+              <option value="21">3 أسابيع (21 يوم)</option>
+              <option value="30">شهر (30 يوم)</option>
+              <option value="45">شهر ونص (45 يوم)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fatherNameInput">اسم أب الاعتراف (محفوظ على جهازك فقط)</label>
+            <input id="fatherNameInput" type="text" maxlength="40" placeholder="اختياري — مثلاً: أبونا ...">
+          </div>
+        </div>
+      </div>
+
+      <!-- Private Preparation Notes for Confession -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">نقاط تحضير للاعتراف</h2>
+            <p class="card-subtitle">خاصة بيك على موبايلك بس — عشان متنساش حاجة</p>
+          </div>
+          <button class="btn btn-sm btn-secondary" id="clearDonePrepBtn" type="button" style="display:none;">مسح المنتهي</button>
+        </div>
+        <form id="prepNoteForm" style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="prepNoteInput" type="text" placeholder="اكتب نقطة للتحضير للاعتراف..." style="flex:1;background:var(--surface-subtle);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:0.88rem;">
+          <button class="btn btn-primary btn-sm" type="submit">إضافة</button>
+        </form>
+        <div class="manage-list" id="prepNotesList"></div>
+      </div>
+
+      <!-- Confession History -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">سجل الاعترافات السابقة</h2>
+        </div>
+        <div class="history-list" id="confessionHistoryList"></div>
+      </div>
+
+      <!-- Weekly Stats & 4-Week Consistency -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">ملخص التزامك الأسبوعي</h2>
+            <p class="card-subtitle">نسبة الالتزام في الأسبوع المعروض لكل تصنيف</p>
+          </div>
+        </div>
+        <div class="stats-category-list" id="statsCategoryList"></div>
+
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+          <p style="margin:0;font-size:0.82rem;font-weight:700;color:var(--text-secondary);">آخر 4 أسابيع</p>
+          <div class="four-weeks-chart" id="fourWeeksChart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: التنبيهات والتثبيت والإعدادات (PWA & Reminders)
+         ================================================================ -->
+    <section class="tab-panel" id="tab-settings" aria-label="التنبيهات والإعدادات">
+      <!-- PWA Install Card -->
+      <div class="card" id="installCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+              تثبيت النوتة على موبايلك كأبليكيشن
+            </h2>
+            <p class="card-subtitle">تفتح بأيقونتها وتشتغل من غير نت</p>
+          </div>
+          <span class="status-pill ok" id="installedBadge" style="display:none;">مثبّت</span>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="pwaInstallBtn" type="button" style="display:none;margin-bottom:10px;">
+          تثبيت التطبيق الآن
+        </button>
+
+        <ol class="install-steps">
+          <li><strong>أندرويد (Chrome):</strong> افتح القائمة (⋮) فوق واختار <strong>"تثبيت التطبيق"</strong> أو <strong>"إضافة إلى الشاشة الرئيسية"</strong>.</li>
+          <li><strong>آيفون (Safari):</strong> اضغط زر المشاركة (Share) تحت وبعدها اختار <strong>"إضافة إلى الشاشة الرئيسية" <bdi dir="ltr" style="white-space:nowrap;">(Add to Home Screen)</bdi></strong>.</li>
+        </ol>
+      </div>
+
+      <!-- Notifications Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              الإشعارات والتذكيرات
+            </h2>
+            <p class="card-subtitle">آية يومية + ديدلاين النوتة + تذكير الاعتراف الشهري</p>
+          </div>
+          <span class="status-pill warn" id="notifPermissionBadge">غير مفعّل</span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-primary btn-sm" id="enableNotifBtn" type="button">تفعيل الإشعارات</button>
+          <button class="btn btn-secondary btn-sm" id="testNotifBtn" type="button">إرسال إشعار تجريبي</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">إشعار آية اليوم</span>
+            <span class="setting-desc">آية مشجعة كل يوم مع تذكير ببدء نوتتك</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input class="time-input" type="time" id="verseNotifTimeInput" value="07:30" aria-label="وقت إشعار آية اليوم">
+            <label class="switch">
+              <input type="checkbox" id="verseNotifToggle" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">ديدلاين ملء النوتة اليومي</span>
+            <span class="setting-desc">لو مملتش نوتتك قبل الميعاد يفكّرك بلطف</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input class="time-input" type="time" id="deadlineTimeInput" value="22:00" aria-label="موعد ديدلاين النوتة">
+            <label class="switch">
+              <input type="checkbox" id="deadlineToggle" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">تذكير الاعتراف الشهري</span>
+            <span class="setting-desc">يفكّرك أول ما يعدّي شهر على آخر اعتراف</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="confessionNotifToggle" checked>
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="info-callout">
+          <strong>ملاحظة صريحة ومهمة عن إشعارات المواقع (PWA):</strong>
+          الإشعارات المحلية بتشتغل فورًا أول ما تفتح التطبيق أو يكون شغال في الخلفية على موبايلك. أما لو عايز الإشعارات توصلك حتى والتطبيق مقفول تمامًا على الآيفون والأندرويد، فالموقع جاهز بكود <code>push</code> جوه <code>sw.js</code> لربطه مستقبلًا بسيرفر Web Push مجاني بسيط (زي Cloudflare Workers أو Supabase).
+        </div>
+      </div>
+
+      <!-- Preferences -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">تفضيلات النوتة</h2>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">إظهار التاريخ القبطي</span>
+            <span class="setting-desc">عرض الشهر واليوم القبطي فوق بجانب الميلادي</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="showCopticToggle" checked>
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">أول يوم في الأسبوع</span>
+            <span class="setting-desc">في القانون القبطي الأرثوذكسي يبدأ الأسبوع يوم الأحد</span>
+          </div>
+          <select id="weekStartSelect" class="time-input">
+            <option value="0">الأحد</option>
+            <option value="6">السبت</option>
+            <option value="1">الاثنين</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">الوضع الليلي الهادي</span>
+            <span class="setting-desc">ألوان دافئة مريحة للعين قبل النوم</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="darkModeToggle">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">نسخة احتياطية لبياناتك</h2>
+            <p class="card-subtitle">كل بياناتك محفوظة على جهازك فقط — احفظ نسخة احتياطية لو غيرت موبايلك</p>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-secondary btn-sm" id="exportBackupBtn" type="button">تصدير نسخة احتياطية (JSON)</button>
+          <button class="btn btn-secondary btn-sm" id="importBackupBtn" type="button">استيراد نسخة</button>
+          <input type="file" id="importBackupFile" accept="application/json,.json" hidden>
+          <button class="btn btn-danger-soft btn-sm" id="resetDataBtn" type="button">إعادة ضبط النوتة</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" data-tab="week" id="nav-week" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>الأسبوع</span>
+      </button>
+
+      <button class="nav-item" data-tab="habits" id="nav-habits" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span>البنود</span>
+      </button>
+
+      <button class="nav-item" data-tab="confession" id="nav-confession" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span>الاعتراف</span>
+        <span class="nav-badge" id="navConfessionBadge"></span>
+      </button>
+
+      <button class="nav-item" data-tab="settings" id="nav-settings" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>الإعدادات</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Edit Habit -->
+  <div class="modal-backdrop" id="editHabitModal" role="dialog" aria-modal="true" aria-labelledby="editHabitModalTitle">
+    <div class="modal-card">
+      <h2 class="card-title" id="editHabitModalTitle" style="margin-bottom:14px;">تعديل البند</h2>
+      <form id="editHabitForm" class="form-grid">
+        <input type="hidden" id="editHabitId">
+        <div class="field">
+          <label for="editHabitName">اسم البند</label>
+          <input id="editHabitName" type="text" maxlength="48" required>
+        </div>
+        <div class="field">
+          <label for="editHabitSubtitle">وصف أو هدف (اختياري)</label>
+          <input id="editHabitSubtitle" type="text" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="editHabitCategory">التصنيف</label>
+          <select id="editHabitCategory">
+            <option value="prayers">الصلوات</option>
+            <option value="readings">القراءات والكتب</option>
+            <option value="study">المذاكرة والأهداف</option>
+            <option value="custom">بنود إضافية</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary btn-sm" id="closeEditHabitBtn" type="button">إلغاء</button>
+          <button class="btn btn-primary btn-sm" type="submit">حفظ التعديل</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Log Confession Date -->
+  <div class="modal-backdrop" id="confessionDateModal" role="dialog" aria-modal="true" aria-labelledby="confessionDateModalTitle">
+    <div class="modal-card">
+      <h2 class="card-title" id="confessionDateModalTitle" style="margin-bottom:12px;">تسجيل تاريخ اعتراف</h2>
+      <form id="confessionDateForm" class="form-grid">
+        <div class="field">
+          <label for="confessionDateInput">تاريخ الاعتراف</label>
+          <input id="confessionDateInput" type="date" required>
+        </div>
+        <div class="field">
+          <label for="confessionNoteInput">ملاحظة قصيرة (اختياري)</label>
+          <input id="confessionNoteInput" type="text" maxlength="80" placeholder="مثلاً: تدريب روحي، نصيحة أب اعتراف...">
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary btn-sm" id="closeConfessionDateBtn" type="button">إلغاء</button>
+          <button class="btn btn-primary btn-sm" type="submit">حفظ التاريخ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/verses.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/notifications.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
