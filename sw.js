@@ -3,7 +3,7 @@
    Provides offline support, fast caching, and notification click handling.
    ========================================================================== */
 
-const CACHE_NAME = "spiritual-notebook-v3";
+const CACHE_NAME = "spiritual-notebook-v4";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -128,6 +128,8 @@ self.addEventListener("push", (event) => {
       body: payload.body,
       icon: "./assets/icon-192.png",
       badge: "./assets/favicon-64.png",
+      tag: payload.tag || "spiritual-notebook-push",
+      renotify: Boolean(payload.renotify),
       dir: "rtl",
       lang: "ar",
       data: { url: payload.url || "./index.html" }

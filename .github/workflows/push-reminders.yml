@@ -1,0 +1,59 @@
+name: Push Reminders
+
+on:
+  schedule:
+    # Morning daily Bible verse: 05:30 UTC (07:30 AM Cairo winter / 08:30 AM Cairo summer)
+    - cron: "30 5 * * *"
+    # Evening notebook reminder: 20:00 UTC (10:00 PM Cairo winter / 11:00 PM Cairo summer)
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "نوع الإشعار التجريبي"
+        required: true
+        default: "test"
+        type: choice
+        options:
+          - test
+          - verse
+          - deadline
+
+permissions:
+  contents: read
+
+jobs:
+  send-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install web-push temporarily
+        run: npm install --no-save web-push
+
+      - name: Determine notification mode
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "30 5 * * *" ]; then
+            echo "mode=verse" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=deadline" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Send Web Push notification
+        env:
+          PUSH_MODE: ${{ steps.pick.outputs.mode }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          LAST_CONFESSION_DATE: ${{ secrets.LAST_CONFESSION_DATE }}
+          CONFESSION_INTERVAL_DAYS: ${{ secrets.CONFESSION_INTERVAL_DAYS }}
+        run: node scripts/send-push.js

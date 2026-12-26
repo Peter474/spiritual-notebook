@@ -1085,6 +1085,46 @@
       showToast(sent ? "تم إرسال الإشعار التجريبي!" : "تعذر عرض الإشعار على الجهاز ده");
     });
 
+    // Background Web Push (GitHub Actions)
+    $("subscribePushBtn").addEventListener("click", async () => {
+      const btn = $("subscribePushBtn");
+      btn.disabled = true;
+      try {
+        const sub = await Notif.subscribePush();
+        await refreshPushUI();
+        renderSettingsTab();
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(sub.toJSON()));
+          showToast("اتفعّل الاشتراك واتنسخ الكود للحافظة ✓");
+        } catch (e) {
+          showToast("اتفعّل الاشتراك — اضغط «نسخ كود الاشتراك» ✓");
+        }
+      } catch (err) {
+        showToast(err.message || "تعذر تفعيل اشتراك الخلفية");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $("copyPushSubBtn").addEventListener("click", async () => {
+      const val = $("pushSubJsonOutput").value;
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast("اتنسخ كود الاشتراك — الصقه في PUSH_SUBSCRIPTION ✓");
+      } catch (e) {
+        $("pushSubJsonOutput").select();
+        showToast("حدد الكود اللي ظاهر وانسخه يدويًا");
+      }
+    });
+
+    $("unsubscribePushBtn").addEventListener("click", async () => {
+      if (!confirm("متأكد إنك عايز توقف إشعارات الخلفية على الجهاز ده؟")) return;
+      await Notif.unsubscribePush();
+      await refreshPushUI();
+      showToast("تم إيقاف اشتراك الخلفية");
+    });
+
     $("verseNotifToggle").addEventListener("change", (e) => {
       state.settings.verseNotifEnabled = e.target.checked;
       save();

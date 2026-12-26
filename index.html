@@ -494,9 +494,25 @@
           </label>
         </div>
 
-        <div class="info-callout">
-          <strong>ملاحظة صريحة ومهمة عن إشعارات المواقع (PWA):</strong>
-          الإشعارات المحلية بتشتغل فورًا أول ما تفتح التطبيق أو يكون شغال في الخلفية على موبايلك. أما لو عايز الإشعارات توصلك حتى والتطبيق مقفول تمامًا على الآيفون والأندرويد، فالموقع جاهز بكود <code>push</code> جوه <code>sw.js</code> لربطه مستقبلًا بسيرفر Web Push مجاني بسيط (زي Cloudflare Workers أو Supabase).
+        <div class="info-callout" id="webPushSetupBox">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <strong>إشعارات الخلفية حتى والتطبيق مقفول (GitHub Actions):</strong>
+            <span class="status-pill warn" id="pushStatusBadge">غير مشترك</span>
+          </div>
+          <p style="margin:0 0 10px;">مربوطة أوتوماتيك بالريبو بتاعك (آية الصبح 7:30 ص + تذكير الليل 10:00 م بتوقيت مصر الشتوي):</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <button class="btn btn-primary btn-sm" id="subscribePushBtn" type="button">تفعيل اشتراك الخلفية</button>
+            <button class="btn btn-secondary btn-sm" id="copyPushSubBtn" type="button" style="display:none;">نسخ كود الاشتراك</button>
+            <button class="btn btn-danger-soft btn-sm" id="unsubscribePushBtn" type="button" style="display:none;">إيقاف الاشتراك</button>
+          </div>
+          <div id="pushSubDetails" style="display:none;margin-top:8px;">
+            <textarea id="pushSubJsonOutput" readonly rows="3" dir="ltr" style="width:100%;font-family:monospace;font-size:0.72rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text-secondary);"></textarea>
+            <ol class="install-steps" style="margin-top:8px;">
+              <li>اضغط <strong>«نسخ كود الاشتراك»</strong> فوق.</li>
+              <li>افتح <a href="https://github.com/Peter474/spiritual-notebook/settings/secrets/actions/new" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline;">صفحة GitHub Secret</a> ← اكتب الاسم <code dir="ltr">PUSH_SUBSCRIPTION</code> ← الصق الكود في <code>Value</code> ← احفظ.</li>
+              <li>افتح <a href="https://github.com/Peter474/spiritual-notebook/actions/workflows/push-reminders.yml" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline;">صفحة Push Reminders</a> واضغط <strong>Run workflow</strong> لتجربة إشعار فوري على موبايلك!</li>
+            </ol>
+          </div>
         </div>
       </div>
 

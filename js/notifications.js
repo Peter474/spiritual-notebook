@@ -163,10 +163,71 @@
     }
   }
 
+  // Public VAPID key (safe to expose client-side; private key lives ONLY in GitHub Secrets)
+  const VAPID_PUBLIC_KEY = "BAfhZDn4fZ34YUAoySgHzn2It8s8ZJBtBImFJvXAnjHciT3TxTj10Lc-Vrh-1rM7SWWDNpVqWmSjcFaNKGOUP4o";
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  }
+
+  function isPushSupported() {
+    return (
+      typeof window !== "undefined" &&
+      "serviceWorker" in navigator &&
+      "PushManager" in window &&
+      isSupported()
+    );
+  }
+
+  async function getPushSubscription() {
+    if (!isPushSupported()) return null;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      return await reg.pushManager.getSubscription();
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function subscribePush() {
+    if (!isPushSupported()) {
+      throw new Error("المتصفح الحالي لا يدعم إشعارات الخلفية (على الآيفون يجب تثبيت التطبيق على الشاشة الرئيسية أولًا).");
+    }
+    const perm = await requestPermission();
+    if (perm !== "granted") {
+      throw new Error("يجب السماح بالإشعارات أولًا من المتصفح.");
+    }
+    const reg = await navigator.serviceWorker.ready;
+    const existing = await reg.pushManager.getSubscription();
+    if (existing) return existing;
+    return await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+    });
+  }
+
+  async function unsubscribePush() {
+    const sub = await getPushSubscription();
+    if (!sub) return false;
+    return await sub.unsubscribe();
+  }
+
   window.NotebookNotifications = {
+    VAPID_PUBLIC_KEY,
     isSupported,
+    isPushSupported,
     getPermission,
     requestPermission,
+    getPushSubscription,
+    subscribePush,
+    unsubscribePush,
     show,
     getCountdownToDeadline,
     formatTimeArabic,
